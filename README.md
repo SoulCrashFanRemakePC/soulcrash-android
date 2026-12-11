@@ -24,7 +24,7 @@ repository ([the build steps](.github/workflows/build-apk.yml)). Nobody builds i
 
 1. **Attestation** (the strongest check). With the [GitHub CLI](https://cli.github.com):
    ```
-   gh attestation verify SoulCrash.apk --repo OWNER/REPO
+   gh attestation verify SoulCrash.apk --repo SoulCrashFanRemakePC/soulcrash-android
    ```
    It confirms the file was built by this repository's workflow, and shows which commit.
    The same proof is listed under the repository's **Actions > Attestations**.
