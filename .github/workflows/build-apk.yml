@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # (GitHub's Ubuntu machines come with the Android SDK; the build fetches anything else it needs)
 
       - name: Signing key (from the repository's secrets; never stored in the code)
         env:
