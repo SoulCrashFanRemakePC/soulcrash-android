@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
 
     WebView web;
     ValueCallback<Uri[]> pending;      // a file picker the page is waiting on (profile pictures)
+    int keyboard;                      // the on-screen keyboard's height (Android 10 and older)
 
     /** Addresses that belong to the game: they stay in the app. Everything else opens in the browser. */
     static boolean ours(Uri u) {
@@ -57,14 +58,30 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        // keep the game clear of a camera notch: pad by the cutout only (the status and navigation bars are hidden)
+        // keep the game clear of a camera notch, and the page above the keyboard (typing your name and password): the
+        // window is full screen, so Android does not shrink it for the keyboard by itself
         root.setOnApplyWindowInsetsListener((v, ins) -> {
+            int l = 0, t = 0, r = 0, b = 0;
             if (Build.VERSION.SDK_INT >= 28 && ins.getDisplayCutout() != null) {
                 android.view.DisplayCutout c = ins.getDisplayCutout();
-                v.setPadding(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom());
-            } else v.setPadding(0, 0, 0, 0);
+                l = c.getSafeInsetLeft(); t = c.getSafeInsetTop(); r = c.getSafeInsetRight(); b = c.getSafeInsetBottom();
+            }
+            if (Build.VERSION.SDK_INT >= 30) b = Math.max(b, ins.getInsets(WindowInsets.Type.ime()).bottom);
+            else b = Math.max(b, keyboard);
+            v.setPadding(l, t, r, b);
             return ins;
         });
+        if (Build.VERSION.SDK_INT < 30) {
+            // older Android: the keyboard's height is what the visible part of the window lost
+            root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+                android.graphics.Rect seen = new android.graphics.Rect();
+                root.getWindowVisibleDisplayFrame(seen);
+                int full = root.getRootView().getHeight();
+                int kb = full - seen.bottom;
+                if (kb < full * 0.15) kb = 0;
+                if (kb != keyboard) { keyboard = kb; root.requestApplyInsets(); }
+            });
+        }
         setContentView(root);
 
         WebSettings s = web.getSettings();
@@ -83,7 +100,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         // the website knows the app by this word, and hides the PC toolbar beside the game
-        s.setUserAgentString(s.getUserAgentString() + " SoulCrashApp/2.0");
+        s.setUserAgentString(s.getUserAgentString() + " SoulCrashApp/" + BuildConfig.VERSION_NAME);
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);                          // your login
