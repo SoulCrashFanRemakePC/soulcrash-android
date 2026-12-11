@@ -1,12 +1,18 @@
 # Builds the APK on GitHub's own servers from the code in this repository, signs it, and publishes it with a
 # provenance attestation: anyone can check that a downloaded SoulCrash.apk was built here, from this code.
-#   Run it: push a tag like v2.0 (a Release is made with the APK), or press "Run workflow" in the Actions tab.
+#   Run it: Actions > Build APK > Run workflow, and type a release name (like v2.0.1) to publish a Release with the APK.
+#   (Pushing a tag like v2.1 does the same.)
 name: Build APK
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a Release with this name (e.g. v2.0.1); leave empty to only build'
+        required: false
+        default: ''
 
 permissions:
   contents: write        # to publish the Release
@@ -60,9 +66,18 @@ jobs:
           subject-path: SoulCrash.apk
 
       - name: Publish the Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release || github.ref_name }}
+          name: Soul Crash for Android ${{ inputs.release || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            Download **SoulCrash.apk** below on your Android phone, open it, and allow installing when Android asks.
+            If you have an older Soul Crash app, uninstall it first.
+
+            This file was built by GitHub Actions from this repository's code (commit ${{ github.sha }}).
+            To check it: `gh attestation verify SoulCrash.apk --repo ${{ github.repository }}`, or compare its SHA-256 with SoulCrash.apk.sha256.
           files: |
             SoulCrash.apk
             SoulCrash.apk.sha256
