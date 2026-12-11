@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+// Signing comes from the environment (GitHub Actions secrets, or your own shell); nothing secret is in this repository.
+def ks = System.getenv('SC_KEYSTORE')
+
+android {
+    namespace 'com.soulcrashremake.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.soulcrashremake.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '2.0'
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SC_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SC_KEY_ALIAS')
+                keyPassword System.getenv('SC_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
