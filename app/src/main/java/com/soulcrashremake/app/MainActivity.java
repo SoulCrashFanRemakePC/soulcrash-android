@@ -25,7 +25,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /**
- * Soul Crash for Android: a full-screen window onto https://playsoulcrash.com.
+ * Soul Crash for Android: a full-screen window onto https://playsoulcrash.com, held sideways or upright.
  *
  * The app holds no game files. Everything (the game, your account, your save) comes from the website, exactly as in a
  * browser. The only permission it asks for is internet access. Links to other websites open in your normal browser.

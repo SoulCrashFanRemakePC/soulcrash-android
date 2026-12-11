@@ -9,7 +9,7 @@ why it is so small, and why it never needs updating when the game does.
 
 All of it is in one file: [`MainActivity.java`](app/src/main/java/com/soulcrashremake/app/MainActivity.java).
 
-- Shows playsoulcrash.com full screen, in landscape, with the screen kept on.
+- Shows playsoulcrash.com full screen, sideways or upright (it turns with your phone, unless you lock rotation), with the screen kept on.
 - Keeps you logged in (the website's login cookie, like a browser).
 - Opens links to other websites (Discord, YouTube...) in your normal browser.
 - Lets you pick a picture from your phone when you change your profile picture on the website.
